@@ -1,3 +1,4 @@
+
 trigger:
 - main
 
@@ -18,26 +19,28 @@ stages:
     steps:
     - checkout: self
 
-   - checkout: self
-
-  - script: |
-      set -e
-        TERRAFORM_VERSION="1.9.8" # or pin the version you want
+    # Install Terraform
+    - script: |
+        set -e
+        TERRAFORM_VERSION="1.9.8"
         curl -sSLo /tmp/terraform.zip "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
         unzip -o /tmp/terraform.zip -d /usr/local/bin/
         terraform version
       displayName: 'Install Terraform'
 
+    # Check Terraform formatting
     - script: |
         terraform fmt -check -recursive
       displayName: 'Terraform Format Check'
       workingDirectory: '$(Build.SourcesDirectory)'
 
+    # Initialize Terraform
     - script: |
         terraform init -backend=false
       displayName: 'Terraform Init'
       workingDirectory: '$(Build.SourcesDirectory)/environments/dev'
 
+    # Validate Terraform configuration
     - script: |
         terraform validate
       displayName: 'Terraform Validate'
