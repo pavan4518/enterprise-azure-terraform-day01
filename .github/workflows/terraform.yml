@@ -17,6 +17,8 @@ jobs:
     name: Terraform validation
     runs-on: ubuntu-latest
 
+    
+
     defaults:
      run:
       working-directory: environments/dev
@@ -37,3 +39,9 @@ jobs:
 
       - name: Terraform Validate
         run: terraform validate
+      - name: teeraform security Scan 
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory:
+          framework: terraform
+          soft_fail: true
