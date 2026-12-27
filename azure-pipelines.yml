@@ -1,19 +1,39 @@
-# Starter pipeline
-# Start with a minimal pipeline that you can customize to build and deploy your code.
-# Add steps that build, run tests, deploy, and more:
-# https://aka.ms/yaml
-
 trigger:
 - main
 
+pr:
+- main
+
 pool:
-  vmImage: ubuntu-latest
+  vmImage: 'ubuntu-latest'
 
-steps:
-- script: echo Hello, world!
-  displayName: 'Run a one-line script'
+stages:
+- stage: TerraformValidation
+  displayName: 'Terraform CI Validation'
 
-- script: |
-    echo Add other tasks to build, test, and deploy your project.
-    echo See https://aka.ms/yaml
-  displayName: 'Run a multi-line script'
+  jobs:
+  - job: Validate
+    displayName: 'Validate Terraform Code'
+
+    steps:
+    - checkout: self
+
+    - task: TerraformInstaller@1
+      displayName: 'Install Terraform'
+      inputs:
+        terraformVersion: 'latest'
+
+    - script: |
+        terraform fmt -check -recursive
+      displayName: 'Terraform Format Check'
+      workingDirectory: '$(Build.SourcesDirectory)'
+
+    - script: |
+        terraform init -backend=false
+      displayName: 'Terraform Init'
+      workingDirectory: '$(Build.SourcesDirectory)/environments/dev'
+
+    - script: |
+        terraform validate
+      displayName: 'Terraform Validate'
+      workingDirectory: '$(Build.SourcesDirectory)/environments/dev'
