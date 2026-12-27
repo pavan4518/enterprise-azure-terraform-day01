@@ -18,10 +18,15 @@ stages:
     steps:
     - checkout: self
 
-    - task: TerraformInstaller@1
+   - checkout: self
+
+  - script: |
+      set -e
+        TERRAFORM_VERSION="1.9.8" # or pin the version you want
+        curl -sSLo /tmp/terraform.zip "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
+        unzip -o /tmp/terraform.zip -d /usr/local/bin/
+        terraform version
       displayName: 'Install Terraform'
-      inputs:
-        terraformVersion: 'latest'
 
     - script: |
         terraform fmt -check -recursive
